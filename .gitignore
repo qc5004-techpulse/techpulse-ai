@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+techpulse_raw_cache.pkl
+techpulse_embeddings.npy
