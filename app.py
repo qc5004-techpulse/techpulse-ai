@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 import requests
 import streamlit as st
-from scipy.sparse import csr_matrix, hstack
+from scipy.sparse import csr_matrix, hstack, vstack
 
 import techpulse_core as core
 
@@ -59,8 +59,14 @@ def featurize(text):
 
 
 def predict_with_probabilities(texts):
-    """Return calibrated probabilities for a list of comments."""
-    matrix = hstack([featurize(text)[0] for text in texts]).tocsr()
+    """Return calibrated probabilities for a list of comments.
+
+    Each comment becomes one row, so the per-comment feature blocks are stacked
+    vertically. Stacking them horizontally would merge the feature blocks of
+    every comment into a single row and the classifier would then receive the
+    wrong number of features for anything but a single comment.
+    """
+    matrix = vstack([featurize(text)[0] for text in texts]).tocsr()
     probabilities = model.predict_proba(matrix)
     return probabilities, matrix
 
